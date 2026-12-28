@@ -1,14 +1,51 @@
 ---
 name: onedrive-speichern
-description: Speichert fertige Ergebnisse im OneDrive des Nutzers unter Anlagen/Claude/Cloud/<Projektname>/. Immer am Ende jeder abgeschlossenen Aufgabe verwenden, bei der Dateien erstellt oder geändert wurden, auch ohne ausdrückliche Bitte und bevor die Abschlussmeldung geschrieben wird. Ebenso verwenden, wenn der Nutzer "in OneDrive speichern", "sichern" oder "hochladen" sagt. Nicht verwenden, wenn keine Dateien entstanden sind.
+description: Speichert fertige Ergebnisse im OneDrive des Nutzers in einem wählbaren Ordner (Standard: Anlagen/Claude/Cloud/<Projektname>/). Immer am Ende jeder abgeschlossenen Aufgabe verwenden, bei der Dateien erstellt oder geändert wurden, auch ohne ausdrückliche Bitte und bevor die Abschlussmeldung geschrieben wird. Ebenso verwenden, wenn der Nutzer "in OneDrive speichern", "sichern" oder "hochladen" sagt oder den Speicherordner in OneDrive wählen oder ändern will. Nicht verwenden, wenn keine Dateien entstanden sind.
 ---
 
 # Ergebnisse in OneDrive speichern
 
-Ziel: `Anlagen/Claude/Cloud/<Projektname>/<Pfad relativ zum Projektordner>`
+Ziel: `<Zielordner>/<Projektname>/<Pfad relativ zum Projektordner>`
 
 `<Projektname>` ist der Name des Git-Repositorys, sonst der Name des Projektordners.
 Dateien außerhalb des Projektordners kommen direkt in den Projektordner auf OneDrive.
+
+## Zielordner bestimmen
+
+Der Zielordner ist ein Pfad ab dem OneDrive-Hauptverzeichnis, zum Beispiel `Dokumente/Claude`.
+Es gilt die erste zutreffende Quelle:
+
+1. Der Nutzer nennt für diese Aufgabe einen Ordner. Das gilt nur für dieses Mal.
+2. `.claude/onedrive-speichern.txt` im Projekt (gilt für dieses Projekt, einziger dauerhafter Weg in der Cloud)
+3. `~/.claude/onedrive-speichern.txt` (gilt für alle Projekte auf diesem PC)
+4. Standard `Anlagen/Claude/Cloud`, wenn dieser Ordner in OneDrive schon existiert
+5. Sonst den Nutzer einmal fragen, in welchen Ordner gespeichert werden soll, und die Wahl sichern
+
+```bash
+zielordner() {
+  for k in ".claude/onedrive-speichern.txt" "$HOME/.claude/onedrive-speichern.txt"; do
+    [ -f "$k" ] || continue
+    z=$(grep -v '^[[:space:]]*\(#\|$\)' "$k" | head -n 1 | tr -d '\r' | tr '\\' '/' | sed 's|^[[:space:]/]*||; s|[[:space:]/]*$||')
+    case "/$z/" in
+      //|*/../*|*/./*|/[A-Za-z]:*) echo "UNGÜLTIG in $k"; return 1;;
+    esac
+    echo "$z"; return 0
+  done
+  echo "KEINE EINSTELLUNG"
+}
+zielordner
+```
+
+Bei `UNGÜLTIG` nicht speichern, sondern nachfragen.
+
+**Ordner dauerhaft wählen oder ändern:** Sagt der Nutzer etwa "Speichere ab jetzt in
+Dokumente/Claude", den Pfad als einzige Zeile in die Datei aus Punkt 3 schreiben, auf Wunsch
+nur für ein Projekt in die aus Punkt 2. In der Cloud immer Punkt 2 nehmen und dazusagen, dass
+die Datei committet werden muss, damit sie in neuen Sitzungen gilt. Vor dem Commit fragen.
+Kennt der Nutzer den Pfad nicht, die vorhandenen Ordner auflisten und auswählen lassen. Bereits
+gespeicherte Dateien bleiben am alten Ort.
+
+Fehlende Ordner im gewählten Pfad anlegen und in der Meldung erwähnen.
 
 ## Feste Regeln
 
@@ -78,15 +115,16 @@ Ist `CLAUDE_CODE_REMOTE` gleich `true`, läuft die Sitzung in der Cloud, sonst a
 
 ### Auf dem PC
 
-OneDrive-Ordner suchen. Er muss `Anlagen` enthalten:
+OneDrive-Hauptverzeichnis suchen:
 
 ```bash
 for d in "$OneDriveConsumer" "$OneDrive" "$HOME/OneDrive" "$HOME"/Library/CloudStorage/OneDrive*; do
-  [ -n "$d" ] && [ -d "$d/Anlagen" ] && { echo "$d"; break; }
+  [ -n "$d" ] && [ -d "$d" ] && { echo "$d"; break; }
 done
 ```
 
 Nichts gefunden: den Nutzer nach dem Ordner fragen, keinen neuen OneDrive-Ordner erfinden.
+Gibt es mehrere (privat und Arbeit) und der Zielordner liegt nur in einem davon, diesen nehmen.
 
 Unterordner mit `mkdir -p` anlegen. Neue Dateien mit `cp -n` kopieren, `cp` ohne `-n` nur
 für eigene Dateien nach Schritt 2. Danach mit `cmp` Quelle und Ziel vergleichen. Erst wenn
@@ -101,7 +139,7 @@ zuerst über ToolSearch laden). Fehlen sie oder scheitert die Anmeldung, deutlic
 betroffenen Dateien nennen und keinen anderen Dienst als Ersatz benutzen.
 
 1. `read_resource` mit `drive:///users/me` liefert die `driveId`.
-2. Zielordner per Pfad lesen: `file:///{driveId}/Anlagen/Claude/Cloud/<Projektname>`.
+2. Zielordner per Pfad lesen: `file:///{driveId}/<Zielordner>/<Projektname>`.
    Bei `NOT_FOUND` die fehlenden Ebenen einzeln mit `sharepoint_create_folder` anlegen
    (`conflictBehavior: "fail"`). Nur `NOT_FOUND` heißt "fehlt", bei anderen Fehlern abbrechen
    und melden.
@@ -125,7 +163,7 @@ einmal wiederholen.
 Kurz am Ende der Antwort, nur zutreffende Zeilen:
 
 ```
-Gespeichert in OneDrive › Anlagen/Claude/Cloud/<Projektname>/
+Gespeichert in OneDrive › <Zielordner>/<Projektname>/
 - ordner/datei1.txt (neu)
 - datei2.md (aktualisiert)
 Unverändert: …
