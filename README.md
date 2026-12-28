@@ -1,7 +1,7 @@
 # Onedrive-Cloud
 
-Ein Skill für [Claude Code](https://code.claude.com/docs), der fertige Ergebnisse in deinem OneDrive speichert:
-`Anlagen/Claude/Cloud/<Projektname>/`
+Ein Skill für [Claude Code](https://code.claude.com/docs), der fertige Ergebnisse in deinem OneDrive speichert.
+Den Ordner [wählst du selbst](#speicherordner-wählen), Standard ist `Anlagen/Claude/Cloud/<Projektname>/`.
 
 - **Auf dem PC** kopiert er in den lokalen OneDrive-Ordner.
 - **In der Cloud** lädt er über den Microsoft-365-Connector hoch (etwa 7 bis 10 MB je Datei).
@@ -26,6 +26,8 @@ Quelle: https://raw.githubusercontent.com/Yannickfa/Onedrive-Cloud/main/.claude/
 Lies die Datei vorher durch und sag mir kurz, was sie macht. Gibt es dort schon eine andere
 Fassung, frag mich vor dem Überschreiben. Prüfe danach, ob mein OneDrive erreichbar ist: auf dem
 PC der lokale OneDrive-Ordner, in der Cloud der Microsoft-365-Connector. Sag mir, was noch fehlt.
+
+Frag mich zum Schluss, in welchem OneDrive-Ordner gespeichert werden soll, und stell ihn ein.
 ```
 
 ### Windows (PowerShell)
@@ -50,9 +52,27 @@ Danach eine neue Claude-Code-Sitzung starten. Dieselben Befehle aktualisieren de
 1. `.claude/skills/onedrive-speichern/SKILL.md` unter demselben Pfad in dein eigenes Repository legen und committen.
 2. Auf claude.ai den Microsoft-365-Connector verbinden und das Schreiben von Dateien erlauben.
 
+## Speicherordner wählen
+
+Am einfachsten sagst du es Claude:
+
+```
+Speichere ab jetzt in OneDrive unter Dokumente/Claude
+```
+
+Oder du legst selbst eine Textdatei mit dem Pfad als einziger Zeile an, zum Beispiel `Dokumente/Claude`:
+
+| Datei | Gilt für |
+|---|---|
+| `~/.claude/onedrive-speichern.txt` | alle Projekte auf deinem PC |
+| `.claude/onedrive-speichern.txt` im Projekt | nur dieses Projekt, hat Vorrang. In der Cloud nötig und dort zu committen |
+
+Der Pfad zählt ab dem OneDrive-Hauptverzeichnis. Darin entsteht je Projekt ein Unterordner. Ohne
+Einstellung gilt `Anlagen/Claude/Cloud`, falls es den Ordner gibt, sonst fragt Claude einmal nach.
+Bereits gespeicherte Dateien bleiben beim Wechsel am alten Ort. Ein Update des Skills ändert deine Wahl nicht.
+
 ## Voraussetzungen
 
-- In deinem OneDrive gibt es im Hauptverzeichnis den Ordner `Anlagen`. Für einen anderen Ort die Pfade in der `SKILL.md` anpassen.
 - Auf dem PC ist der OneDrive-Client eingerichtet. Unter Windows wird außerdem Git Bash (Git for Windows) gebraucht.
 
 ## Verwendung
