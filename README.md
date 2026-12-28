@@ -10,6 +10,24 @@ Ein Skill für [Claude Code](https://code.claude.com/docs), der fertige Ergebnis
 
 ## Installation
 
+### Von Claude installieren lassen
+
+Diesen Text in Claude Code einfügen, auf dem PC oder in der Cloud:
+
+```
+Installiere den Skill "onedrive-speichern" aus https://github.com/Yannickfa/Onedrive-Cloud
+
+Quelle: https://raw.githubusercontent.com/Yannickfa/Onedrive-Cloud/main/.claude/skills/onedrive-speichern/SKILL.md
+
+- Auf meinem PC: speichere die Datei unverändert als ~/.claude/skills/onedrive-speichern/SKILL.md
+- In der Cloud: speichere sie als .claude/skills/onedrive-speichern/SKILL.md in diesem Repository
+  und frag mich, bevor du committest oder pushst.
+
+Lies die Datei vorher durch und sag mir kurz, was sie macht. Gibt es dort schon eine andere
+Fassung, frag mich vor dem Überschreiben. Prüfe danach, ob mein OneDrive erreichbar ist: auf dem
+PC der lokale OneDrive-Ordner, in der Cloud der Microsoft-365-Connector. Sag mir, was noch fehlt.
+```
+
 ### Windows (PowerShell)
 
 ```powershell
